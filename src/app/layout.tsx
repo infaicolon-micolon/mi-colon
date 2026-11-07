@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -98,6 +99,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
   const [session, publicCategories] = await Promise.all([
     getServerSession(authOptions).catch((error) => {
+      if ((error as { digest?: string })?.digest === 'DYNAMIC_SERVER_USAGE') {
+        throw error;
+      }
       console.error("Error obteniendo sesion en layout:", error);
       return null;
     }),
@@ -149,7 +153,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationData) }}
         />
-        {gaMeasurementId ? <GoogleAnalytics measurementId={gaMeasurementId} /> : null}
+        {gaMeasurementId ? (
+          <Suspense fallback={null}>
+            <GoogleAnalytics measurementId={gaMeasurementId} />
+          </Suspense>
+        ) : null}
         <ThemeProvider>
           <AuthProviders session={session}>
             <PublicCategoriesTreeProvider data={publicCategories}>

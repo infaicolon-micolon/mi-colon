@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +22,7 @@ import { resolveCategoryIcon } from "@/lib/category-icons";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 
-export default function ServiciosPage() {
+function ServiciosContent() {
   const searchParams = useSearchParams();
   const { isAuthenticated } = useAuth();
   const { data: categoryTree, loading: categoriesLoading, error: categoriesError } = usePublicCategoriesTree();
@@ -571,5 +571,14 @@ export default function ServiciosPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+
+export default function ServiciosPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Cargando servicios...</div>}>
+      <ServiciosContent />
+    </Suspense>
   );
 }

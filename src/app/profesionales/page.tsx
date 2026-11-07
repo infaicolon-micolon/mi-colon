@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import { usePublicCategoriesTree } from "@/hooks/usePublicCategoriesTree";
 import { CategorySuggestionModal } from "@/components/features/CategorySuggestionModal";
 import { trackEvent } from "@/lib/analytics/gtag";
 
-export default function ProfesionalesIndexPage() {
+function ProfesionalesContent() {
   const searchParams = useSearchParams();
   const { data, loading: categoriesLoading } = usePublicCategoriesTree();
   const professionCategories = data.subcategoriesProfesiones;
@@ -373,5 +373,14 @@ export default function ProfesionalesIndexPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+
+export default function ProfesionalesIndexPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Cargando profesionales...</div>}>
+      <ProfesionalesContent />
+    </Suspense>
   );
 }
