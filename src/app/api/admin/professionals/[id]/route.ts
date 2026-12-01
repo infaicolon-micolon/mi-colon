@@ -113,6 +113,7 @@ export async function GET(
       success: true,
       data: {
         ...professional,
+        name: `${userData.firstName} ${userData.lastName}`.trim(),
         user: userData,
         services: formattedServices,
         registrationType,

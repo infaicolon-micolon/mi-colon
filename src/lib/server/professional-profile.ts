@@ -236,7 +236,8 @@ function serializeProfessional(record: ProfessionalProfileRecord): ProfessionalP
 
 export async function getProfessionalProfileContext(
   id: string,
-  viewerUserId?: string
+  viewerUserId?: string,
+  options?: { allowUnpublished?: boolean }
 ): Promise<ProfessionalProfileContext> {
   const professional = await prisma.professional.findUnique({
     where: { id },
@@ -248,7 +249,7 @@ export async function getProfessionalProfileContext(
   }
 
   const isOwner = !!viewerUserId && viewerUserId === professional.userId;
-  if (!isOwner && !isProfessionalPubliclyVisible(professional)) {
+  if (!isOwner && !options?.allowUnpublished && !isProfessionalPubliclyVisible(professional)) {
     return { found: false };
   }
 

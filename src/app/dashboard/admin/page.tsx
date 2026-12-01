@@ -1007,7 +1007,7 @@ export default function AdminDashboardPage() {
                         </Button>
 
                         <Link
-                          href={`/profesionales/${prof.id}`}
+                          href={`/profesionales/${prof.id}?preview=admin`}
                           target="_blank"
                           className="w-full lg:w-auto"
                         >
@@ -1110,13 +1110,17 @@ export default function AdminDashboardPage() {
                     {selectedProfDetail.ProfilePicture ? (
                       <Image
                         src={resolvePublicUploadUrl(selectedProfDetail.ProfilePicture)}
-                        alt={selectedProfDetail.name}
+                        alt={
+                          selectedProfDetail.name ||
+                          `${selectedProfDetail.user?.firstName || ""} ${selectedProfDetail.user?.lastName || ""}`.trim() ||
+                          "Profesional"
+                        }
                         fill
                         className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-emerald-700 dark:text-emerald-300 text-2xl font-black">
-                        {selectedProfDetail.name.charAt(0)}
+                        {(selectedProfDetail.name || selectedProfDetail.user?.firstName || "P").charAt(0).toUpperCase()}
                       </div>
                     )}
                   </div>

@@ -43,8 +43,12 @@ import {
 type ApiProfessional = ProfessionalPageProfile;
 
 // Función helper para obtener datos del profesional directamente desde la BD
-async function getProfessionalData(id: string, viewerUserId?: string): Promise<ApiProfessional | null> {
-  const context = await getProfessionalProfileContext(id, viewerUserId);
+async function getProfessionalData(
+  id: string,
+  viewerUserId?: string,
+  options?: { allowUnpublished?: boolean }
+): Promise<ApiProfessional | null> {
+  const context = await getProfessionalProfileContext(id, viewerUserId, options);
   if (!context.found) return null;
   return toProfessionalPageProfile(context);
 }
@@ -112,11 +116,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-export default async function ProfessionalDetailPage({ params }: { params: Promise<{ id: string }>}) {
+export default async function ProfessionalDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ preview?: string }>;
+}) {
   const { id } = await params;
+  const { preview } = await searchParams;
   const session = await getServerSession(authOptions);
+  const allowUnpublished = preview === 'admin' && Boolean(session?.user?.id);
 
-  const data = await getProfessionalData(id, session?.user?.id);
+  const data = await getProfessionalData(id, session?.user?.id, { allowUnpublished });
   
   if (!data) {
     notFound(); /* return (
