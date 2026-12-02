@@ -787,7 +787,7 @@ export default function DashboardPage() {
                     </h3>
                     <p className="text-orange-800 dark:text-orange-300 text-sm leading-relaxed">
                       Tu perfil está activo y visible, pero aún no tiene la insignia de verificación.
-                      La insignia se habilita cuando completes y apruebes la revisión de antecedentes.
+                      La insignia se habilita cuando completes y apruebes la revisión del certificado de buena conducta.
                     </p>
                     
                   </div>
@@ -807,7 +807,7 @@ export default function DashboardPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                      Te falta cargar el certificado de antecedentes penales
+                      Te falta cargar el certificado de buena conducta
                     </p>
                     <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
                       Tu perfil puede seguir visible en la plataforma, pero sin insignia de verificación
@@ -815,21 +815,16 @@ export default function DashboardPage() {
                     </p>
                     <p className="mt-2 text-sm text-amber-900 dark:text-amber-200">
                       Cómo obtenerlo:{' '}
-                      <a
-                        href="https://www.argentina.gob.ar/justicia/reincidencia/antecedentespenales"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2"
-                      >
-                        https://www.argentina.gob.ar/justicia/reincidencia/antecedentespenales
-                      </a>
+                      <span className="font-semibold">
+                        En la Jefatura Departamental Colón, calle 12 de Abril 501
+                      </span>
                     </p>
                   </div>
                 </div>
                 <Button asChild className="rounded-xl bg-amber-600 text-white hover:bg-amber-700">
                   <Link href="/dashboard/settings">
                     <FileText className="mr-2 h-4 w-4" />
-                    Cargar antecedentes
+                    Cargar certificado
                   </Link>
                 </Button>
               </CardContent>

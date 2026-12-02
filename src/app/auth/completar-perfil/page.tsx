@@ -1511,19 +1511,14 @@ export default function CompletarPerfilPage() {
                 <div className="text-center mb-6">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">Documentación</h2>
                   <p className="text-gray-600">
-                    El certificado de antecedentes penales es obligatorio para que tu perfil pueda aparecer en la plataforma.
+                    El certificado de buena conducta es obligatorio para que tu perfil pueda aparecer en la plataforma.
                     Las referencias laborales son opcionales.
                   </p>
                   <p className="mt-2 text-sm text-gray-700">
-                    Para obtener el certificado de antecedentes penales:{' '}
-                    <a
-                      href="https://www.argentina.gob.ar/justicia/reincidencia/antecedentespenales"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-[#006F4B] underline underline-offset-2"
-                    >
-                      https://www.argentina.gob.ar/justicia/reincidencia/antecedentespenales
-                    </a>
+                    Para obtener el certificado de buena conducta:{' '}
+                    <span className="font-semibold text-[#006F4B]">
+                      En la Jefatura Departamental Colón, calle 12 de Abril 501
+                    </span>
                   </p>
                 </div>
 

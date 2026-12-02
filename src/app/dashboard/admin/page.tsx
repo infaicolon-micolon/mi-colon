@@ -420,7 +420,7 @@ export default function AdminDashboardPage() {
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               {activeTab === "support"
                 ? "Gestión de mensajes enviados desde el formulario de contacto y propuestas de categorías."
-                : "Revisá, aprobá, o inspeccioná la documentación (DNI, CV, Antecedentes Penales, Referencias) de vecinos de Colón."}
+                : "Revisá, aprobá, o inspeccioná la documentación (DNI, CV, Buena Conducta, Referencias) de vecinos de Colón."}
             </p>
           </div>
 
@@ -1090,7 +1090,7 @@ export default function AdminDashboardPage() {
                 Legajo & Documentación Completa
               </DialogTitle>
               <DialogDescription className="text-sm text-gray-500 dark:text-gray-400">
-                Información agrupada del usuario, DNI, foto, CV, certificado de antecedentes penales y referencias laborales.
+                Información agrupada del usuario, DNI, foto, CV, certificado de buena conducta y referencias laborales.
               </DialogDescription>
             </DialogHeader>
 
@@ -1335,13 +1335,13 @@ export default function AdminDashboardPage() {
                   </CardContent>
                 </Card>
 
-                {/* SECCIÓN 3: CERTIFICADO DE ANTECEDENTES PENALES */}
+                {/* SECCIÓN 3: CERTIFICADO DE BUENA CONDUCTA */}
                 <Card className="rounded-2xl border border-gray-100 dark:border-gray-800 shadow-xs bg-white dark:bg-gray-900">
                   <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
                     <CardTitle className="text-base font-bold text-gray-900 dark:text-white flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <FileCheck className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                        3. Certificado de Antecedentes Penales
+                        3. Certificado de Buena Conducta
                       </div>
                       <Badge
                         variant="outline"
@@ -1419,7 +1419,7 @@ export default function AdminDashboardPage() {
                     ) : (
                       <div className="text-center py-6 bg-gray-50 dark:bg-gray-800/40 rounded-xl border border-gray-100 dark:border-gray-700 text-gray-500 dark:text-gray-400">
                         <AlertCircle className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-                        <p className="text-sm">El profesional no ha subido su certificado de antecedentes penales.</p>
+                        <p className="text-sm">El profesional no ha subido su certificado de buena conducta.</p>
                       </div>
                     )}
                   </CardContent>

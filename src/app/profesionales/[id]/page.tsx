@@ -882,13 +882,13 @@ export default async function ProfessionalDetailPage({
                 ) : p.hasCriminalRecord && !p.verified ? (
                   <div className="flex items-start gap-3">
                     <VerifiedIcon muted className="mt-0.5 h-5 w-5" />
-                    <p className="text-sm text-gray-700">Este perfil cargó sus antecedentes penales, pero aún no se encuentra verificado en Colón Conecta.</p>
+                    <p className="text-sm text-gray-700">Este perfil cargó su certificado de buena conducta, pero aún no se encuentra verificado en Colón Conecta.</p>
                   </div>
                 ) : (
                   <div className="flex items-start gap-3">
                     <VerifiedIcon muted className="mt-0.5 h-5 w-5" />
                     <div className="space-y-1">
-                      <p className="text-sm text-gray-700">Este perfil aún no cargó sus antecedentes penales.</p>
+                      <p className="text-sm text-gray-700">Este perfil aún no cargó su certificado de buena conducta.</p>
                       <p className="text-sm text-gray-600">Por eso no se encuentra verificado en Colón Conecta.</p>
                     </div>
                   </div>
