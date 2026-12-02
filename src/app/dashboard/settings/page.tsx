@@ -1288,13 +1288,13 @@ export default function SettingsPage() {
                     <div>
                       <h4 className="text-base font-semibold text-gray-900 dark:text-white">Documentación para visibilidad</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                        El certificado de antecedentes penales es obligatorio para aparecer en la plataforma.
+                        El certificado de buena conducta es obligatorio para aparecer en la plataforma.
                         Las referencias laborales son opcionales y se mostrarán como señal de confianza.
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Badge variant={formData.documentation.criminalRecord ? "default" : "secondary"}>
-                        {formData.documentation.criminalRecord ? "Antecedentes cargados" : "Falta antecedentes"}
+                        {formData.documentation.criminalRecord ? "Certificado cargado" : "Falta certificado"}
                       </Badge>
                       <Badge variant="outline" className="dark:border-gray-700 dark:text-gray-300">
                         {formData.documentation.laborReferences?.length

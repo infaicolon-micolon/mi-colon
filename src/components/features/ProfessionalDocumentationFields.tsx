@@ -87,7 +87,7 @@ export function ProfessionalDocumentationFields({
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base text-gray-900 dark:text-white">
             <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-            Certificado de antecedentes penales
+            Certificado de buena conducta
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
