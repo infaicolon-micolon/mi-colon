@@ -34,11 +34,14 @@ export function Header() {
   const handleSuggestionSelect = (suggestion: string) => {
     setSearchQuery(suggestion);
     setShowSuggestions(false);
+    setShowMobileSearch(false);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
+      setShowSuggestions(false);
+      setShowMobileSearch(false);
       // Redirigir a la página de servicios con la búsqueda
       window.location.href = `/servicios?q=${encodeURIComponent(searchQuery.trim())}`;
     }

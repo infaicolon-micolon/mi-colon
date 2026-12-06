@@ -89,7 +89,14 @@ function SearchSuggestionsComponent({
     }
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        !containerRef.current ||
+        containerRef.current.getClientRects().length === 0
+      ) {
+        return;
+      }
+
+      if (!containerRef.current.contains(event.target as Node)) {
         onClose();
       }
     };
