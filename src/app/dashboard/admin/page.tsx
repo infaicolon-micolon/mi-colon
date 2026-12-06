@@ -33,6 +33,7 @@ import {
   FileCheck,
   AlertCircle,
   FolderCheck,
+  X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -175,6 +176,8 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"pending" | "active" | "suspended" | "all" | "support">("pending");
   const [searchTerm, setSearchTerm] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Soporte y Mensajes
@@ -371,6 +374,47 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const toLocalDateKey = (dateValue: string | Date) => {
+    const d = dateValue instanceof Date ? dateValue : new Date(dateValue);
+    if (Number.isNaN(d.getTime())) return "";
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const formatRequestDate = (dateValue: string) => {
+    const d = new Date(dateValue);
+    if (Number.isNaN(d.getTime())) return "Fecha desconocida";
+    return d.toLocaleString("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const applyDatePreset = (preset: "today" | "7days" | "month") => {
+    const now = new Date();
+    const todayKey = toLocalDateKey(now);
+    if (preset === "today") {
+      setDateFrom(todayKey);
+      setDateTo(todayKey);
+      return;
+    }
+    if (preset === "7days") {
+      const from = new Date(now);
+      from.setDate(from.getDate() - 6);
+      setDateFrom(toLocalDateKey(from));
+      setDateTo(todayKey);
+      return;
+    }
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    setDateFrom(toLocalDateKey(monthStart));
+    setDateTo(todayKey);
+  };
+
   // Filtrado de profesionales
   const filteredProfessionals = professionals.filter((p) => {
     const matchesTab = activeTab === "all" ? true : p.status === activeTab;
@@ -380,7 +424,10 @@ export default function AdminDashboardPage() {
       (p.dni && p.dni.includes(searchTerm)) ||
       (p.phone && p.phone.includes(searchTerm)) ||
       (p.location && p.location.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesTab && matchesSearch;
+    const createdDateKey = toLocalDateKey(p.createdAt);
+    const matchesDateFrom = !dateFrom || (createdDateKey !== "" && createdDateKey >= dateFrom);
+    const matchesDateTo = !dateTo || (createdDateKey !== "" && createdDateKey <= dateTo);
+    return matchesTab && matchesSearch && matchesDateFrom && matchesDateTo;
   });
 
   const pendingCount = professionals.filter((p) => p.status === "pending").length;
@@ -547,75 +594,162 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Buscador y Pestañas principales */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-gray-900 p-4 rounded-2xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
-            <Button
-              variant={activeTab === "pending" ? "default" : "ghost"}
-              onClick={() => setActiveTab("pending")}
-              className={`rounded-xl text-sm font-semibold ${
-                activeTab === "pending"
-                  ? "bg-amber-500 hover:bg-amber-600 text-white"
-                  : "dark:text-gray-300"
-              }`}
-            >
-              ⏳ Pendientes ({pendingCount})
-            </Button>
-            <Button
-              variant={activeTab === "active" ? "default" : "ghost"}
-              onClick={() => setActiveTab("active")}
-              className={`rounded-xl text-sm font-semibold ${
-                activeTab === "active"
-                  ? "bg-[#006F4B] hover:bg-[#008F5B] text-white"
-                  : "dark:text-gray-300"
-              }`}
-            >
-              ✅ Aprobados ({activeCount})
-            </Button>
-            <Button
-              variant={activeTab === "suspended" ? "default" : "ghost"}
-              onClick={() => setActiveTab("suspended")}
-              className={`rounded-xl text-sm font-semibold ${
-                activeTab === "suspended"
-                  ? "bg-red-600 hover:bg-red-700 text-white"
-                  : "dark:text-gray-300"
-              }`}
-            >
-              🚫 Suspendidos ({suspendedCount})
-            </Button>
-            <Button
-              variant={activeTab === "all" ? "default" : "ghost"}
-              onClick={() => setActiveTab("all")}
-              className={`rounded-xl text-sm font-semibold ${
-                activeTab === "all"
-                  ? "bg-gray-800 text-white dark:bg-gray-700"
-                  : "dark:text-gray-300"
-              }`}
-            >
-              Todos ({professionals.length})
-            </Button>
-            <Button
-              variant={activeTab === "support" ? "default" : "ghost"}
-              onClick={() => setActiveTab("support")}
-              className={`rounded-xl text-sm font-semibold ${
-                activeTab === "support"
-                  ? "bg-blue-600 hover:bg-blue-700 text-white"
-                  : "dark:text-gray-300"
-              }`}
-            >
-              📩 Mensajes & Soporte ({totalSupportCount})
-            </Button>
+        <div className="flex flex-col gap-4 bg-white dark:bg-gray-900 p-4 rounded-2xl border border-gray-100 dark:border-gray-800">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
+              <Button
+                variant={activeTab === "pending" ? "default" : "ghost"}
+                onClick={() => setActiveTab("pending")}
+                className={`rounded-xl text-sm font-semibold ${
+                  activeTab === "pending"
+                    ? "bg-amber-500 hover:bg-amber-600 text-white"
+                    : "dark:text-gray-300"
+                }`}
+              >
+                ⏳ Pendientes ({pendingCount})
+              </Button>
+              <Button
+                variant={activeTab === "active" ? "default" : "ghost"}
+                onClick={() => setActiveTab("active")}
+                className={`rounded-xl text-sm font-semibold ${
+                  activeTab === "active"
+                    ? "bg-[#006F4B] hover:bg-[#008F5B] text-white"
+                    : "dark:text-gray-300"
+                }`}
+              >
+                ✅ Aprobados ({activeCount})
+              </Button>
+              <Button
+                variant={activeTab === "suspended" ? "default" : "ghost"}
+                onClick={() => setActiveTab("suspended")}
+                className={`rounded-xl text-sm font-semibold ${
+                  activeTab === "suspended"
+                    ? "bg-red-600 hover:bg-red-700 text-white"
+                    : "dark:text-gray-300"
+                }`}
+              >
+                🚫 Suspendidos ({suspendedCount})
+              </Button>
+              <Button
+                variant={activeTab === "all" ? "default" : "ghost"}
+                onClick={() => setActiveTab("all")}
+                className={`rounded-xl text-sm font-semibold ${
+                  activeTab === "all"
+                    ? "bg-gray-800 text-white dark:bg-gray-700"
+                    : "dark:text-gray-300"
+                }`}
+              >
+                Todos ({professionals.length})
+              </Button>
+              <Button
+                variant={activeTab === "support" ? "default" : "ghost"}
+                onClick={() => setActiveTab("support")}
+                className={`rounded-xl text-sm font-semibold ${
+                  activeTab === "support"
+                    ? "bg-blue-600 hover:bg-blue-700 text-white"
+                    : "dark:text-gray-300"
+                }`}
+              >
+                📩 Mensajes & Soporte ({totalSupportCount})
+              </Button>
+            </div>
+
+            {activeTab !== "support" && (
+              <div className="relative w-full sm:w-80">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  type="text"
+                  placeholder="Buscar por nombre, DNI, email..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-9 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                />
+              </div>
+            )}
           </div>
 
           {activeTab !== "support" && (
-            <div className="relative w-full sm:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                type="text"
-                placeholder="Buscar por nombre, DNI, email..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-              />
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1.5 mr-1">
+                  <Calendar className="h-3.5 w-3.5 text-[#006F4B] dark:text-emerald-400" />
+                  Fecha de pedido:
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => applyDatePreset("today")}
+                  className="h-8 rounded-lg text-xs dark:border-gray-700 dark:text-gray-300"
+                >
+                  Hoy
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => applyDatePreset("7days")}
+                  className="h-8 rounded-lg text-xs dark:border-gray-700 dark:text-gray-300"
+                >
+                  Últimos 7 días
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => applyDatePreset("month")}
+                  className="h-8 rounded-lg text-xs dark:border-gray-700 dark:text-gray-300"
+                >
+                  Este mes
+                </Button>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5">
+                  <label htmlFor="date-from" className="text-xs text-gray-500 dark:text-gray-400">
+                    Desde
+                  </label>
+                  <Input
+                    id="date-from"
+                    type="date"
+                    value={dateFrom}
+                    max={dateTo || undefined}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    className="h-8 w-auto rounded-lg text-xs border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <label htmlFor="date-to" className="text-xs text-gray-500 dark:text-gray-400">
+                    Hasta
+                  </label>
+                  <Input
+                    id="date-to"
+                    type="date"
+                    value={dateTo}
+                    min={dateFrom || undefined}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    className="h-8 w-auto rounded-lg text-xs border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  />
+                </div>
+                {(dateFrom || dateTo) && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="h-8 px-2 rounded-lg text-xs text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5 mr-1" />
+                    Limpiar fechas
+                  </Button>
+                )}
+                <span className="text-xs text-gray-400 dark:text-gray-500 ml-1">
+                  ({filteredProfessionals.length} {filteredProfessionals.length === 1 ? "resultado" : "resultados"})
+                </span>
+              </div>
             </div>
           )}
         </div>
@@ -880,14 +1014,14 @@ export default function AdminDashboardPage() {
             <div className="text-center py-16 bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800">
               <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto mb-3" />
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                {activeTab === "pending"
+                {activeTab === "pending" && !searchTerm && !dateFrom && !dateTo
                   ? "¡No hay perfiles pendientes por aprobar!"
                   : "No se encontraron profesionales con estos filtros."}
               </h3>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {activeTab === "pending"
+                {activeTab === "pending" && !searchTerm && !dateFrom && !dateTo
                   ? "Todos los vecinos profesionales registrados están aprobados y activos."
-                  : "Prueba cambiar el término de búsqueda o pestaña."}
+                  : "Prueba cambiar el término de búsqueda, el rango de fechas o la pestaña."}
               </p>
             </div>
           ) : (
@@ -960,6 +1094,10 @@ export default function AdminDashboardPage() {
                           </div>
 
                           <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 flex-wrap pt-1">
+                            <span className="flex items-center gap-1 font-medium text-gray-700 dark:text-gray-300">
+                              <Calendar className="h-3.5 w-3.5 text-[#006F4B] dark:text-emerald-400" />
+                              Pedido: {formatRequestDate(prof.createdAt)}
+                            </span>
                             <span className="flex items-center gap-1">
                               <Mail className="h-3.5 w-3.5" />
                               {prof.email}
@@ -1164,6 +1302,11 @@ export default function AdminDashboardPage() {
                       <span className="flex items-center gap-1">
                         <User className="h-3.5 w-3.5 text-blue-500" />
                         Registro: <strong className="capitalize">{selectedProfDetail.registrationType}</strong>
+                      </span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5 text-[#006F4B]" />
+                        Pedido: <strong>{formatRequestDate(selectedProfDetail.createdAt)}</strong>
                       </span>
                     </div>
                   </div>
