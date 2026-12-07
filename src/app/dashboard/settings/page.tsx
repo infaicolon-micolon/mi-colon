@@ -85,6 +85,8 @@ export default function SettingsPage() {
   // Estados para el recorte de imagen
   const [showCropper, setShowCropper] = useState(false);
   const [imageToCrop, setImageToCrop] = useState<string>("");
+  const [selectedPictureName, setSelectedPictureName] = useState<string>("");
+  const [selectedCvName, setSelectedCvName] = useState<string>("");
   const oficioAreas = useMemo(
     () => categoryTree.areas.filter((area) => area.active),
     [categoryTree.areas]
@@ -1150,6 +1152,7 @@ export default function SettingsPage() {
                           <button
                             onClick={() => {
                               handleInputChange('picture', '');
+                              setSelectedPictureName('');
                               toast.info('Foto eliminada');
                             }}
                             className="absolute top-2 right-2 h-8 w-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-lg"
@@ -1167,16 +1170,16 @@ export default function SettingsPage() {
                     </div>
                     
                     {/* Controles de subida */}
-                    <div className="flex-1 space-y-4 w-full">
-                      <div className="relative">
-                        <Upload className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                        <Input
+                    <div className="flex-1 space-y-4 w-full min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        <input
                           id="picture"
                           type="file"
                           accept="image/*"
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (file) {
+                              setSelectedPictureName(file.name);
                               const reader = new FileReader();
                               reader.onloadend = () => {
                                 setImageToCrop(reader.result as string);
@@ -1185,8 +1188,18 @@ export default function SettingsPage() {
                               reader.readAsDataURL(file);
                             }
                           }}
-                          className="pl-11 h-12 text-base cursor-pointer"
+                          className="sr-only"
                         />
+                        <label
+                          htmlFor="picture"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-900 dark:text-white cursor-pointer transition-colors shrink-0 w-full sm:w-auto"
+                        >
+                          <Upload className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span>Seleccionar archivo</span>
+                        </label>
+                        <span className="text-sm text-gray-600 dark:text-gray-300 break-words">
+                          {selectedPictureName || "Ningún archivo seleccionado"}
+                        </span>
                       </div>
                       <div className="space-y-2">
                         <p className="text-sm text-gray-700 dark:text-gray-300">
@@ -1232,16 +1245,16 @@ export default function SettingsPage() {
                     </div>
                     
                     {/* Controles de subida */}
-                    <div className="flex-1 space-y-4 w-full">
-                      <div className="relative">
-                        <FileText className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                        <Input
+                    <div className="flex-1 space-y-4 w-full min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        <input
                           id="cv"
                           type="file"
                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (file) {
+                              setSelectedCvName(file.name);
                               try {
                                 const result = await uploadFile(file, 'cv');
                                 handleInputChange(
@@ -1255,8 +1268,18 @@ export default function SettingsPage() {
                               }
                             }
                           }}
-                          className="pl-11 h-12 text-base cursor-pointer"
+                          className="sr-only"
                         />
+                        <label
+                          htmlFor="cv"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-900 dark:text-white cursor-pointer transition-colors shrink-0 w-full sm:w-auto"
+                        >
+                          <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span>Seleccionar archivo</span>
+                        </label>
+                        <span className="text-sm text-gray-600 dark:text-gray-300 break-words">
+                          {selectedCvName || "Ningún archivo seleccionado"}
+                        </span>
                       </div>
                       <div className="space-y-2">
                         <p className="text-sm text-gray-700 dark:text-gray-300">
@@ -1271,6 +1294,7 @@ export default function SettingsPage() {
                           <button
                             onClick={() => {
                               handleInputChange('cv', '');
+                              setSelectedCvName('');
                               toast.info('CV eliminado');
                             }}
                             className="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline"
