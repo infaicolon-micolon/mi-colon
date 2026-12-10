@@ -83,7 +83,7 @@ export const authOptions: AuthOptions = {
 
                     // Si el usuario no tiene password (es OAuth), rechazar
                     if (!user.password) {
-                        throw new Error('Esta cuenta usa login social. Iniciá sesión con Google o Facebook.')
+                        throw new Error('Esta cuenta usa login social. Iniciá sesión con Google.')
                     }
 
                     const hasApprovedProfessional = user.professional?.status === 'active'

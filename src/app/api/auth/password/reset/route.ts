@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error: 'oauth_only',
-          message: 'Esta cuenta usa inicio de sesion con Google o Facebook. Usa ese metodo para ingresar.',
+          message: 'Esta cuenta usa inicio de sesion con Google. Usa ese metodo para ingresar.',
         },
         { status: 400, headers: rateLimitHeaders(rl) }
       );
